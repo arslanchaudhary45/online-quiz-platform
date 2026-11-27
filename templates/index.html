@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Quizzes</div><div class="value">{{ stats.quizzes }}</div></div>
+  <div class="stat"><div class="label">Questions</div><div class="value">{{ stats.questions }}</div></div>
+  <div class="stat"><div class="label">Attempts</div><div class="value">{{ stats.attempts }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Create a quiz</h2>
+  <form method="post" action="{{ url_for('add_quiz') }}">
+    <div class="form-row">
+      <div class="field"><label for="qtitle">Title</label><input type="text" id="qtitle" name="title" placeholder="e.g. Python Basics" required></div>
+      <div class="field"><label for="qdesc">Description</label><input type="text" id="qdesc" name="description" placeholder="What is this quiz about?"></div>
+      <div class="field"><label for="qlimit">Time limit (minutes)</label><input type="number" id="qlimit" name="time_limit" min="1" max="180" value="10"></div>
+    </div>
+    <button class="btn" type="submit">Create quiz</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Quizzes</h2>
+  {% if quizzes %}
+  <table>
+    <thead><tr><th>Quiz</th><th>Questions</th><th>Time limit</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for q in quizzes %}
+      <tr>
+        <td><strong>{{ q.title }}</strong><br><span class="help">#{{ q.id }} &middot; {{ q.description or 'No description' }}</span></td>
+        <td class="num">{{ q.questions|length }}</td>
+        <td class="num">{{ q.time_limit }} min</td>
+        <td><div class="btn-row">
+          <a class="btn small" href="{{ url_for('take', quiz_id=q.id) }}">Take quiz</a>
+          <a class="btn small secondary" href="{{ url_for('quiz_detail', quiz_id=q.id) }}">Manage</a>
+          <form class="inline" method="post" action="{{ url_for('delete_quiz', quiz_id=q.id) }}">
+            <button class="btn small danger" type="submit" data-confirm="Delete quiz '{{ q.title }}'?">Delete</button>
+          </form>
+        </div></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No quizzes yet. Create one above.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Recent attempts</h2>
+  {% if attempts %}
+  <table>
+    <thead><tr><th>Name</th><th>Quiz</th><th>Score</th><th>Result</th><th>When</th></tr></thead>
+    <tbody>
+      {% for a in attempts[:10] %}
+      <tr>
+        <td><strong>{{ a.name }}</strong></td>
+        <td>{{ (quizzes|selectattr('id', 'equalto', a.quiz_id)|list|first).title if (quizzes|selectattr('id', 'equalto', a.quiz_id)|list|first) else 'Quiz #' ~ a.quiz_id }}</td>
+        <td class="num">{{ a.score }}/{{ a.total }} ({{ a.percentage }}%)</td>
+        <td><span class="badge {{ 'green' if a.percentage >= 60 else 'red' }}">{{ 'Passed' if a.percentage >= 60 else 'Failed' }}</span></td>
+        <td>{{ a.taken_at }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No attempts yet.</p>
+  {% endif %}
+  <p class="help">Pass mark: 60%.</p>
+</div>
+{% endblock %}

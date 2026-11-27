@@ -1,0 +1,91 @@
+{
+  "quizzes": [
+    {
+      "id": 1,
+      "title": "Python Basics",
+      "description": "Variables, types and control flow.",
+      "time_limit": 10,
+      "questions": [
+        {
+          "id": 1,
+          "text": "Which keyword defines a function in Python?",
+          "options": [
+            "func",
+            "def",
+            "define",
+            "function"
+          ],
+          "answer": 1
+        },
+        {
+          "id": 2,
+          "text": "What does len([1, 2, 3]) return?",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "0"
+          ],
+          "answer": 1
+        },
+        {
+          "id": 3,
+          "text": "Which of these is a mutable type?",
+          "options": [
+            "tuple",
+            "str",
+            "list",
+            "int"
+          ],
+          "answer": 2
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "General Knowledge",
+      "description": "A quick general-knowledge round.",
+      "time_limit": 5,
+      "questions": [
+        {
+          "id": 4,
+          "text": "What is the capital of Pakistan?",
+          "options": [
+            "Lahore",
+            "Karachi",
+            "Islamabad",
+            "Rawalpindi"
+          ],
+          "answer": 2
+        },
+        {
+          "id": 5,
+          "text": "How many days are in a leap year?",
+          "options": [
+            "365",
+            "366",
+            "364",
+            "367"
+          ],
+          "answer": 1
+        }
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "id": 1,
+      "quiz_id": 1,
+      "name": "Arslan Nasir",
+      "score": 2,
+      "total": 3,
+      "percentage": 66.7,
+      "answers": [
+        1,
+        1,
+        0
+      ],
+      "taken_at": "2026-11-26 10:30"
+    }
+  ]
+}

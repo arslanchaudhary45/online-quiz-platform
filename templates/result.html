@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Result — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Result — {{ quiz.title }}</h2>
+  <p><strong>{{ attempt.name }}</strong> scored <strong>{{ attempt.score }}/{{ attempt.total }}</strong> ({{ attempt.percentage }}%).</p>
+  <p><span class="badge {{ 'green' if attempt.passed else 'red' }}">{{ 'Passed' if attempt.passed else 'Failed' }}</span> <span class="help">Pass mark: 60% &middot; {{ attempt.taken_at }}</span></p>
+  {% for item in result.detail %}
+  <div class="card" style="box-shadow: none; border: 1px solid var(--hatch-widget-border, #ddd);">
+    <h3>Q{{ loop.index }}. {{ item.question.text }}</h3>
+    <p>
+      {% if item.given is not none %}Your answer: <strong>{{ item.question.options[item.given] }}</strong>{% else %}You did not answer this question.{% endif %}<br>
+      Correct answer: <strong>{{ item.question.options[item.question.answer] }}</strong>
+    </p>
+    <p><span class="badge {{ 'green' if item.correct else 'red' }}">{{ 'Correct' if item.correct else 'Wrong' }}</span></p>
+  </div>
+  {% endfor %}
+  <div class="btn-row">
+    <a class="btn" href="{{ url_for('take', quiz_id=quiz.id) }}">Retake quiz</a>
+    <a class="btn secondary" href="{{ url_for('index') }}">Back to quizzes</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>{{ quiz.title }}</h2>
+  <p>{{ quiz.description or 'No description.' }}</p>
+  <div class="stats">
+    <div class="stat"><div class="label">Questions</div><div class="value">{{ quiz.questions|length }}</div></div>
+    <div class="stat"><div class="label">Time limit</div><div class="value">{{ quiz.time_limit }} min</div></div>
+    <div class="stat"><div class="label">Attempts</div><div class="value">{{ qstats.attempts }}</div></div>
+    <div class="stat"><div class="label">Average score</div><div class="value">{{ qstats.average if qstats.average is not none else '&ndash;' }}{% if qstats.average is not none %}%{% endif %}</div></div>
+    <div class="stat"><div class="label">Best score</div><div class="value">{{ qstats.best if qstats.best is not none else '&ndash;' }}{% if qstats.best is not none %}%{% endif %}</div></div>
+    <div class="stat"><div class="label">Pass rate</div><div class="value">{{ qstats.pass_rate if qstats.pass_rate is not none else '&ndash;' }}{% if qstats.pass_rate is not none %}%{% endif %}</div></div>
+  </div>
+  <div class="btn-row">
+    <a class="btn" href="{{ url_for('take', quiz_id=quiz.id) }}">Take this quiz</a>
+    <a class="btn secondary" href="{{ url_for('index') }}">Back to quizzes</a>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Add a question</h2>
+  <p class="help">Give 2–6 options and pick the correct one (option numbers start at 0).</p>
+  <form method="post" action="{{ url_for('add_question', quiz_id=quiz.id) }}">
+    <div class="form-row">
+      <div class="field"><label for="qtext">Question</label><input type="text" id="qtext" name="text" required></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label for="opt0">Option 0</label><input type="text" id="opt0" name="options" required></div>
+      <div class="field"><label for="opt1">Option 1</label><input type="text" id="opt1" name="options" required></div>
+      <div class="field"><label for="opt2">Option 2</label><input type="text" id="opt2" name="options"></div>
+      <div class="field"><label for="opt3">Option 3</label><input type="text" id="opt3" name="options"></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label for="answer">Correct option (number)</label><input type="number" id="answer" name="answer" min="0" max="5" value="0"></div>
+    </div>
+    <button class="btn" type="submit">Add question</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Questions</h2>
+  {% if quiz.questions %}
+  <table>
+    <thead><tr><th>Question</th><th>Options</th><th>Correct</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for q in quiz.questions %}
+      <tr>
+        <td><strong>{{ q.text }}</strong><br><span class="help">#{{ q.id }}</span></td>
+        <td>{% for o in q.options %}{{ loop.index0 }}. {{ o }}<br>{% endfor %}</td>
+        <td><span class="badge green">{{ q.answer }}. {{ q.options[q.answer] }}</span></td>
+        <td><form class="inline" method="post" action="{{ url_for('delete_question', quiz_id=quiz.id, question_id=q.id) }}"><button class="btn small danger" type="submit" data-confirm="Delete this question?">Delete</button></form></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No questions yet. Add one above.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Attempts on this quiz</h2>
+  {% if attempts %}
+  <table>
+    <thead><tr><th>Name</th><th>Score</th><th>Result</th><th>When</th></tr></thead>
+    <tbody>
+      {% for a in attempts %}
+      <tr><td><strong>{{ a.name }}</strong></td><td class="num">{{ a.score }}/{{ a.total }} ({{ a.percentage }}%)</td><td><span class="badge {{ 'green' if a.percentage >= 60 else 'red' }}">{{ 'Passed' if a.percentage >= 60 else 'Failed' }}</span></td><td>{{ a.taken_at }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No attempts yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
